@@ -7,21 +7,21 @@ Capture a rough idea in seconds (seed + optional hints). The agent stores it loc
 ## Install
 
 ```bash
-npx skills add danielclausmeyer/idea -g
+npx skills add danielclausmeyer/skills -g
 ```
 
 List skills in the package without installing:
 
 ```bash
-npx skills add danielclausmeyer/idea -l
+npx skills add danielclausmeyer/skills -l
 ```
 
 Install for specific agents:
 
 ```bash
-npx skills add danielclausmeyer/idea -g -a claude-code cursor
+npx skills add danielclausmeyer/skills -g -a claude-code cursor
 # or all discovered agents:
-npx skills add danielclausmeyer/idea -g -a '*' -y
+npx skills add danielclausmeyer/skills -g -a '*' -y
 ```
 
 Update later:
@@ -29,7 +29,7 @@ Update later:
 ```bash
 npx skills update idea -g
 # or:
-npx skills add danielclausmeyer/idea -g -y
+npx skills add danielclausmeyer/skills -g -y
 ```
 
 ## Usage
