@@ -2,7 +2,10 @@
 
 Personal **idea inbox** skill for coding agents.
 
-Capture a rough idea in seconds (seed + optional hints). The agent stores it locally, adds a short interpretation of what it thinks you mean, and stops — no research, no design doc, no tickets until you promote the idea later.
+Capture a rough idea in seconds. Add notes over time. Run **steered research**
+with an explicit focus and depth (`map` or `deep`) — never a black-box “finish
+the whole idea”. Process is logged on the idea so you always see how findings
+were produced.
 
 ## Install
 
@@ -10,7 +13,7 @@ Capture a rough idea in seconds (seed + optional hints). The agent stores it loc
 npx skills add danielclausmeyer/skills -g
 ```
 
-List skills in the package without installing:
+List skills without installing:
 
 ```bash
 npx skills add danielclausmeyer/skills -l
@@ -24,7 +27,7 @@ npx skills add danielclausmeyer/skills -g -a claude-code cursor
 npx skills add danielclausmeyer/skills -g -a '*' -y
 ```
 
-Update later:
+Update:
 
 ```bash
 npx skills update idea -g
@@ -36,32 +39,50 @@ npx skills add danielclausmeyer/skills -g -y
 
 | Intent | Examples |
 |--------|----------|
-| Capture | `/idea check code for OWASP security issues with AI` · „merk dir die idee …“ |
+| Capture | `/idea check code for OWASP issues with AI` · „merk dir die idee …“ |
 | List | `/idea list` · „welche ideen habe ich?“ |
 | Show | `/idea show owasp` |
+| Note | `/idea note owasp eher CI auf Diffs` · „ergänze die idee …“ |
+| Hint | `/idea hint owasp OWASP ASVS` |
+| Focus | `/idea focus owasp skill-scanner integration` |
+| Research (map) | `/idea research owasp --depth map` · „nur landscape zu …“ |
+| Research (deep) | `/idea research owasp --focus skill-scanner --depth deep` |
 | Match | `/idea match` · „hast du eine passende idee zu …?“ |
 | Archive | `/idea archive 2026-08-05-…` |
 
-Hints can be bullets or links; they are stored as-is. Research only happens when you explicitly free an idea for it.
+### Research depths
+
+| Depth | Result |
+|-------|--------|
+| **map** (default) | Landscape: options, tradeoffs, open questions. No build. |
+| **deep** | One focus: sources, synthesis, recommendation. Still no product implementation. |
+
+Each research run appends a **Research log** entry (scope-in/out, steps, findings,
+sources, next move) and may write an artifact under `~/.agents/ideas/work/<id>/`.
+
+Spike / full plan / build are **not** part of this skill version — ask for a
+normal implementation task separately if you want code.
 
 ## Where ideas are stored
 
-Ideas are **local to each user**, not part of this repository:
+Ideas are **local per user**, not in this repository:
 
 ```
 ~/.agents/ideas/
   INDEX.md
   inbox/
   archive/
+  work/<id>/          # research artifacts
 ```
 
-Override the root with:
+Override:
 
 ```bash
 export IDEAS_HOME=~/my-ideas
 ```
 
-Nothing under `~/.agents/ideas` is shared when colleagues install the skill.
+On capture, the skill records `captured_from` (git root or cwd) so match can
+tie ideas back to a workspace without storing secrets from the repo.
 
 ## Layout of this repo
 
@@ -71,6 +92,7 @@ skills/
     SKILL.md
     references/
       idea-template.md
+      research-log-template.md
 ```
 
 Compatible with the open [skills](https://skills.sh) CLI (`npx skills add …`).

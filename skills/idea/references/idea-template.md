@@ -7,6 +7,8 @@ updated: YYYY-MM-DD
 tags: []
 projects: []
 scope: general
+captured_from: ""
+focus: ""
 ---
 
 ## Seed
@@ -26,6 +28,18 @@ scope: general
 ## Open questions
 
 -
+
+## Notes
+
+<!-- Append ### YYYY-MM-DD blocks over time; do not overwrite Seed -->
+
+## Focus
+
+<!-- Current attention target; mirror frontmatter focus -->
+
+## Research log
+
+<!-- Append sessions via research-log-template.md; never delete history -->
 
 ## Next when promoted
 
