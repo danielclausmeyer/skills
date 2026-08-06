@@ -49,6 +49,11 @@ npx skills add danielclausmeyer/skills -g -y
 | Research (deep) | `/idea research owasp --focus skill-scanner --depth deep` |
 | Match | `/idea match` · „hast du eine passende idee zu …?“ |
 | Archive | `/idea archive 2026-08-05-…` |
+| Reindex | `/idea reindex` · rebuild `INDEX.md` from all idea files |
+
+`INDEX.md` is **derived** from `inbox/` + `archive/` frontmatter. After every
+create/edit/archive the agent must rebuild it (script
+`skills/idea/scripts/rebuild-index.py`). If the table looks wrong, run reindex.
 
 ### Research depths
 

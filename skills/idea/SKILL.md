@@ -113,19 +113,58 @@ Create missing sections when first needed (do not invent fake history).
 Template: [references/idea-template.md](references/idea-template.md)  
 Research log shape: [references/research-log-template.md](references/research-log-template.md)
 
-## INDEX.md
+## INDEX.md (mandatory, not optional)
 
-Keep `$IDEAS_HOME/INDEX.md` updated on every mutation:
+`INDEX.md` is a **derived** file. Idea markdown under `inbox/` and `archive/` is
+the source of truth. Agents often skip a soft “refresh the index” line — treat
+this as a **hard gate**:
+
+### After every mutation
+
+Any write that creates, edits, moves, archives, or status-changes an idea file
+is **incomplete** until `INDEX.md` is rebuilt. This includes: capture, note,
+hint, focus, research, status, archive.
+
+**Do not** hand-patch a single table row if you can rebuild. Prefer the script:
+
+```bash
+python3 <dirname-of-this-SKILL.md>/scripts/rebuild-index.py
+# or with explicit root:
+python3 <dirname-of-this-SKILL.md>/scripts/rebuild-index.py "$IDEAS_HOME"
+```
+
+Resolve `<dirname-of-this-SKILL.md>` from the absolute path of this skill file
+(system skills list / install path), not from the project cwd.
+
+If the script is unavailable, rebuild `INDEX.md` manually by scanning every
+`inbox/*.md` and `archive/*.md` frontmatter into:
 
 ```markdown
 # Ideas Index
+
+> Auto-generated from inbox/ and archive/ frontmatter.
 
 | id | title | status | tags | projects | focus | updated |
 |----|-------|--------|------|----------|-------|---------|
 | 2026-08-05-example | Example | inbox | security | voffice | | 2026-08-05 |
 ```
 
-Index rows only — no full bodies.
+### Post-mutation checklist (required)
+
+Before replying to the user after a write:
+
+1. Idea file saved under `inbox/` or `archive/`
+2. Frontmatter `updated` set when content/status changed
+3. **`INDEX.md` rebuilt** (script or full scan) — verify the idea’s `id` row exists and matches frontmatter
+4. Only then send the user-facing summary
+
+If step 3 fails, fix it before ending the turn. Never say “saved” if the index is stale.
+
+### List / match safety
+
+- Prefer `INDEX.md` for speed.
+- If INDEX is missing, empty, or a listed id has no file (or a file has no row): **rebuild INDEX first**, then continue.
+- `/idea reindex` or “index neu bauen” → run the rebuild script only and confirm row count.
 
 ## Resolve idea id
 
@@ -149,7 +188,7 @@ Steps:
    - `projects`: basename of that path (or obvious product name) when clearly related; leave `[]` if unrelated/ambiguous.
    - `scope`: `project` if `projects` non-empty, else `general`.
 4. Write `inbox/<id>.md` with Seed, Interpretation, Hints, optional Open questions / Next, empty Notes/Research log only if useful later (omit empty sections on first write if cleaner — add on first use).
-5. Update `INDEX.md`.
+5. **Rebuild INDEX** via `scripts/rebuild-index.py` (hard gate — capture is incomplete without it).
 6. Reply briefly: path, title, interpretation (1–2 sentences), `captured_from`, confirm **no research done**.
 
 Capture rules:
@@ -187,7 +226,7 @@ Triggers: `/idea note <id> …`, "ergänze die idee", "notiz zur idee", "mehr ge
    ```
 
 2. Optionally add agent clarification as a second bullet prefixed with `Interpretation:` only if it helps; do not overwrite Seed.
-3. Set `updated`. Refresh INDEX.
+3. Set `updated`. **Rebuild INDEX** (hard gate).
 4. Reply: what was appended + file path. **No research.**
 
 ### 5. Hint
@@ -195,7 +234,7 @@ Triggers: `/idea note <id> …`, "ergänze die idee", "notiz zur idee", "mehr ge
 Triggers: `/idea hint <id> …`, "hint zur idee", links/keywords ergänzen.
 
 1. Append bullets under `## Hints` (create section if missing).
-2. Do not fetch URLs. Set `updated`. Refresh INDEX.
+2. Do not fetch URLs. Set `updated`. **Rebuild INDEX** (hard gate).
 3. Confirm briefly.
 
 ### 6. Focus
@@ -204,7 +243,7 @@ Triggers: `/idea focus <id> <topic>`, "fokus der idee …".
 
 1. Set frontmatter `focus` to the topic string.
 2. Ensure `## Focus` body matches (one short paragraph or the topic line).
-3. Does **not** start research by itself. Set `updated`. Refresh INDEX.
+3. Does **not** start research by itself. Set `updated`. **Rebuild INDEX** (hard gate).
 4. Confirm focus; offer next step: `research --depth map` or `deep`.
 
 ### 7. Match (targeted, cheap)
@@ -268,7 +307,7 @@ Also set:
 - `status` → `exploring` on first map if still `inbox`; → `researching` on deep (unless user set something else)
 - `focus` → the focus used this run
 - `updated` → today
-- INDEX refresh
+- **Rebuild INDEX** (hard gate — research write is incomplete without it)
 
 #### Research reply to user
 
@@ -284,9 +323,16 @@ Also set:
 Triggers: `/idea archive <id>`, `/idea status <id> <status>`, "idee erledigt".
 
 1. Archive: move to `archive/`. Or update `status` in place.
-2. Refresh INDEX. Confirm.
+2. **Rebuild INDEX** (hard gate). Confirm.
 
-### 10. Promote / spike / plan / build (not in this version)
+### 10. Reindex
+
+Triggers: `/idea reindex`, "index neu bauen", "ideas index rebuild".
+
+1. Run `scripts/rebuild-index.py` against `$IDEAS_HOME`.
+2. Report path and idea count. No other changes.
+
+### 11. Promote / spike / plan / build (not in this version)
 
 If the user asks to prototype, plan end-to-end, or fully implement from an idea:
 
@@ -307,6 +353,7 @@ If the user asks to prototype, plan end-to-end, or fully implement from an idea:
 /idea match [problem text]                 → match
 /idea status <id> <status>                 → status
 /idea archive <id>                         → archive
+/idea reindex                              → rebuild INDEX.md from disk
 ```
 
 Natural language in the user's language is equally valid. Parse focus/depth from prose ("nur landscape", "map", "deep dive zu skill-scanner").
@@ -322,5 +369,5 @@ Installable via the open skills CLI. Works with agents that load `SKILL.md` from
 - Never mix this inbox with agent memory/`/remember` unless the user asks.
 - Never leak idea contents into git commits, PRs, or shared project docs unless the user explicitly wants that.
 - Never silently use another path if `$IDEAS_HOME` is unreadable/unwritable — report and stop.
-- Prefer INDEX updates on every mutation so match stays fast.
+- **INDEX is mandatory:** after every idea-file mutation, rebuild via `scripts/rebuild-index.py` (or full frontmatter scan). Do not end the turn with a stale INDEX. Do not only hand-edit one row when a full rebuild is possible.
 - Transparency over completeness: a partial map with a clear log beats a finished design without process trail.
